@@ -1,3 +1,4 @@
+export const revalidate = 300;
 export {
   alt,
   contentType,

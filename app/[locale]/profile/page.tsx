@@ -1,6 +1,6 @@
 import { Contact } from "@/app/components/contact";
 import type { AppLocale } from "@/i18n/routing";
-import { fetchGitHubUser } from "@/lib/github";
+import { fetchGitHubUser } from "@/lib/api/github";
 import { createPageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";

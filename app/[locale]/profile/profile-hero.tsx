@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { GitHubSiteLogo } from "@/components/github-site-logo";
 import { TechnologyLogo } from "@/components/technology-logo";
 import { technologies } from "@/lib/technologies";
-import type { GitHubUser } from "@/lib/github";
+import type { GitHubUser } from "@/lib/api/github";
 import { useTranslations } from "next-intl";
 
 export function ProfileHero({ profile }: { profile: GitHubUser | null }) {

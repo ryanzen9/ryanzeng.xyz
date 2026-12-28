@@ -91,7 +91,7 @@ export async function renderProfileCard(locale: string) {
 
 /** One card per blog post, seeded by slug so the drizzle differs per article. */
 export async function renderPostCard(locale: string, slug: string) {
-  const post = getBlogPosts().find((entry) => entry.slug === slug);
+  const post = (await getBlogPosts()).find((entry) => entry.slug === slug);
   if (!post) return null;
 
   const t = await getTranslations({ locale, namespace: "blog" });
@@ -99,8 +99,8 @@ export async function renderPostCard(locale: string, slug: string) {
   return new ImageResponse(
     <PostCard
       eyebrow={t("eyebrow")}
-      title={post.metadata.title}
-      date={formatDate(post.metadata.publishedAt)}
+      title={post.title}
+      date={formatDate(post.publishedAt)}
       seed={post.slug}
       footerLeft={AUTHOR}
       footerRight={getDomain()}

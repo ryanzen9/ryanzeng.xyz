@@ -9,5 +9,3 @@ export const routes = {
     name: "blog",
   },
 };
-
-export type AppRoute = typeof routes;

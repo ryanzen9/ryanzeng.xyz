@@ -38,4 +38,4 @@ next-env.d.ts
 
 # agent workspace
 /.playwright-cli
-/output/playwright/
+/output/

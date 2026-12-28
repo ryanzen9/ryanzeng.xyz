@@ -1,4 +1,3 @@
-// Source artwork: public/signs/black.svg (white.svg has identical geometry).
 // The signature is a filled path, so there is no stroke to dash-animate directly.
 // SIGNATURE_STROKES are centerline guides derived from the fill skeleton; they act
 // as a mask that reveals the fill like a brush writing it (1.2s, 1s after mount).
@@ -8,7 +7,7 @@
 // The R is three strokes, in writing order: the loop (lead-in + bowl), the left
 // stem (top hook running all the way down to the bottom-left), and the right leg.
 
-export type SignatureStroke = {
+type SignatureStroke = {
   d: string;
   length: number;
   width: number;

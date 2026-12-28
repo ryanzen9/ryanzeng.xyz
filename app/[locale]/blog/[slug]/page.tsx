@@ -1,42 +1,42 @@
-import { compilePostMDX } from "@/app/components/mdx";
+import { renderMarkdown } from "@/app/components/markdown";
 import { ReadingProgress } from "@/app/components/reading-progress";
 import { TocSidebar } from "@/app/components/sidebar";
 import { blogLang, getAbsoluteUrl } from "@/lib/site";
 import { Metadata } from "next";
 import { getFormatter } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { locale } from "next/root-params";
-import { getBlogPosts, parsePublishedAt, publishedDateFormat } from "../utils";
+import {
+  getBlogPost,
+  getBlogPosts,
+  parsePublishedAt,
+  publishedDateFormat,
+} from "../utils";
 
-export async function generateStaticParams() {
-  let posts = getBlogPosts();
-  const currentLocale = await locale(); // Ensure the locale is loaded before generating static params
+export const revalidate = 300;
+export const dynamicParams = true;
 
-  return posts.map((post) => ({
-    slug: post.slug,
-    locale: currentLocale || "en-US", // Use the current locale or default to "en-US"
-  }));
+type PostPageProps = { params: Promise<{ locale: string; slug: string }> };
+
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  return (await getBlogPosts()).map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const path = `/${blogLang}/blog/${slug}`;
-  let post = getBlogPosts().find((post) => post.slug === slug);
+  const path = `/${blogLang}/blog/${encodeURIComponent(slug)}`;
+  const post = await getBlogPost(slug);
   const canonicalUrl = getAbsoluteUrl(path);
 
   if (!post) {
     notFound();
   }
 
-  let {
-    title,
-    publishedAt: publishedTime,
-    summary: description,
-  } = post.metadata;
+  const { title, publishedAt: publishedTime, modifiedAt: modifiedTime } = post;
 
   return {
     title,
-    description,
 
     alternates: {
       canonical: canonicalUrl,
@@ -44,10 +44,9 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 
     openGraph: {
       title,
-      description,
       type: "article",
       publishedTime,
-      modifiedTime: publishedTime,
+      modifiedTime,
       locale: blogLang.replace("-", "_"),
       url: canonicalUrl,
     },
@@ -55,14 +54,13 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title,
-      description,
     },
   };
 }
 
-export default async function Blog({ params }) {
+export default async function Blog({ params }: PostPageProps) {
   const { slug } = await params;
-  let post = getBlogPosts().find((post) => post.slug === slug);
+  const post = await getBlogPost(slug);
 
   if (!post) {
     notFound();
@@ -70,14 +68,10 @@ export default async function Blog({ params }) {
 
   const format = await getFormatter();
 
-  const { content, toc } = await compilePostMDX(post.content);
+  const { content, toc } = renderMarkdown(post.content);
 
-  const path = `/${blogLang}/blog/${slug}`;
+  const path = `/${blogLang}/blog/${encodeURIComponent(slug)}`;
   const url = getAbsoluteUrl(path);
-
-  const image = post.metadata.image
-    ? getAbsoluteUrl(post.metadata.image)
-    : undefined;
 
   return (
     <section id="article-reading-region" className="reading-column relative">
@@ -95,29 +89,24 @@ export default async function Blog({ params }) {
               url: "https://github.com/ryanzen9",
             },
 
-            headline: post.metadata.title,
-            datePublished: post.metadata.publishedAt,
-            dateModified: post.metadata.publishedAt,
-            description: post.metadata.summary,
+            headline: post.title,
+            datePublished: post.publishedAt,
+            dateModified: post.modifiedAt,
 
             inLanguage: blogLang,
-            ...(image ? { image } : {}),
             url: url,
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
-      <header className="mb-(--space-section)">
+      <header className="mb-6">
         <p className="mb-4 text-sm text-muted-foreground">May Rain / Writing</p>
-        <h1 className="editorial-heading">{post.metadata.title}</h1>
-        <p className="editorial-body mt-(--space-content-media)">
-          {post.metadata.summary}
-        </p>
+        <h1 className="editorial-heading">{post.title}</h1>
         <time
-          dateTime={post.metadata.publishedAt}
-          className="editorial-meta mt-6 block font-mono tabular-nums"
+          dateTime={post.publishedAt}
+          className="editorial-meta mt-3 block font-mono tabular-nums"
         >
           {format.dateTime(
-            parsePublishedAt(post.metadata.publishedAt),
+            parsePublishedAt(post.publishedAt),
             publishedDateFormat,
           )}
         </time>

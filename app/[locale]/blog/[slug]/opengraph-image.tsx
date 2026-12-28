@@ -7,9 +7,9 @@ export const alt = "May Rain — Field notes";
 export const size = ogSize;
 export const contentType = ogContentType;
 
-// Bake every card at build time instead of rendering images per request.
-export function generateStaticParams() {
-  const posts = getBlogPosts();
+export const revalidate = 300;
+export async function generateStaticParams() {
+  const posts = await getBlogPosts();
   return routing.locales.flatMap((locale) =>
     posts.map((post) => ({ locale, slug: post.slug })),
   );

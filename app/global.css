@@ -404,12 +404,6 @@ html:has(:focus-visible) .viewport-blur {
   width: 100%;
   min-height: calc(34 * var(--ascii-size));
 }
-.evidence-surface {
-  padding: var(--space-media-padding);
-  background: var(--color-bg-subtle);
-  border: var(--media-border);
-  border-radius: var(--media-radius);
-}
 .skip-link {
   position: absolute;
   top: calc(12px + var(--safe-top));
@@ -529,15 +523,6 @@ html:has(:focus-visible) .viewport-blur {
   margin-top: var(--space-4);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-}
-.prose .media-wide {
-  width: min(
-    var(--layout-wide),
-    calc(100vw - 2 * var(--space-page-x) - var(--safe-left) - var(--safe-right))
-  );
-  max-width: none;
-  margin-left: 50%;
-  transform: translateX(-50%);
 }
 .prose strong {
   font-weight: 600;

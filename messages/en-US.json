@@ -3,9 +3,6 @@
         "title": "May Rain",
         "description": "A personal blog about technology, programming, and life."
     },
-    "common": {
-        "title": "May Rain"
-    },
     "home": {
         "title": "Building things.\nKeeping notes.",
         "eyebrow": "Ryan Zeng · Software Engineer · China",
@@ -44,8 +41,7 @@
             },
             "links": {
                 "email": "Email",
-                "github": "GitHub",
-                "x": "X"
+                "github": "GitHub"
             }
         },
         "techStack": {
@@ -134,14 +130,11 @@
         "x": "Share on X",
         "skipToContent": "Skip to content",
         "lightTheme": "Switch to light theme",
-        "darkTheme": "Switch to dark theme",
-        "share": "Share"
+        "darkTheme": "Switch to dark theme"
     },
     "contact": {
         "title": "Keep in touch",
-        "description": "If a note here was useful, or you are working through a similar problem, I would like to hear from you.",
-        "email": "Send an email",
-        "rss": "Follow via RSS"
+        "description": "If a note here was useful, or you are working through a similar problem, I would like to hear from you."
     },
     "notFound": {
         "title": "Page not found",

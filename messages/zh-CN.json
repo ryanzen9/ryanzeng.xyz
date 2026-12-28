@@ -41,8 +41,7 @@
             },
             "links": {
                 "email": "邮箱",
-                "github": "GitHub",
-                "x": "X"
+                "github": "GitHub"
             }
         },
         "techStack": {
@@ -121,9 +120,6 @@
         "profile": "关于",
         "blog": "文章"
     },
-    "common": {
-        "title": "May Rain"
-    },
     "locale-switcher": {
         "shortLabel": "EN",
         "label": "切换到英文"
@@ -134,14 +130,11 @@
         "x": "分享至X",
         "skipToContent": "跳转到正文",
         "lightTheme": "切换到浅色主题",
-        "darkTheme": "切换到深色主题",
-        "share": "分享"
+        "darkTheme": "切换到深色主题"
     },
     "contact": {
         "title": "继续交流",
-        "description": "如果某篇笔记对你有帮助，或者你正在解决类似的问题，欢迎写信聊聊。",
-        "email": "写封邮件",
-        "rss": "通过 RSS 订阅"
+        "description": "如果某篇笔记对你有帮助，或者你正在解决类似的问题，欢迎写信聊聊。"
     },
     "notFound": {
         "title": "找不到这个页面",

@@ -13,7 +13,7 @@ function characterWidth(character: string) {
   return 0.54;
 }
 
-export function measureTitle(text: string) {
+function measureTitle(text: string) {
   return [...text].reduce(
     (width, character) => width + characterWidth(character),
     0,
@@ -83,7 +83,7 @@ function truncateTitle(title: string, lineCount: number, maxWidthEm: number) {
   return lines.slice(0, lineCount);
 }
 
-export type TitleLayout = {
+type TitleLayout = {
   fontSize: number;
   lines: string[];
 };

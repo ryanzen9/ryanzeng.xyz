@@ -113,7 +113,7 @@ type CardFooterProps = {
   footerRight: string;
 };
 
-export type PostCardProps = CardFooterProps & {
+type PostCardProps = CardFooterProps & {
   eyebrow: string;
   title: string;
   date: string;
@@ -160,7 +160,7 @@ export function PostCard({
   );
 }
 
-export type SiteCardProps = CardFooterProps & {
+type SiteCardProps = CardFooterProps & {
   eyebrow: string;
   headline: string;
   taglineLines: string[];

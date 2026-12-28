@@ -1,3 +1,4 @@
+import type { Root } from "mdast";
 import GithubSlugger from "github-slugger";
 import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
@@ -5,12 +6,11 @@ import { visit } from "unist-util-visit";
 export type TocItem = {
   id: string;
   text: string;
-  level: 2 | 3;
 };
 
 export function createRemarkHeadings(toc: TocItem[]) {
   return function remarkHeadings() {
-    return function transformer(tree) {
+    return function transformer(tree: Root) {
       const slugger = new GithubSlugger();
 
       visit(tree, "heading", (node) => {
@@ -29,7 +29,7 @@ export function createRemarkHeadings(toc: TocItem[]) {
         };
 
         if (node.depth === 2) {
-          toc.push({ id, text, level: node.depth });
+          toc.push({ id, text });
         }
       });
     };

@@ -1,61 +1,58 @@
-import fs from "fs";
-import path from "path";
+import { fetchDavoraContent, fetchDavoraEntries } from "@/lib/api/davora";
+import { cache } from "react";
 
-type Metadata = {
+type PostSummary = {
+  slug: string;
   title: string;
   publishedAt: string;
-  summary: string;
-  image?: string;
+  modifiedAt: string;
+  contentUrl: string;
 };
+type BlogPost = PostSummary & { content: string };
 
-function parseFrontmatter(fileContent: string) {
-  let frontmatterRegex = /---\s*([\s\S]*?)\s*---/;
-  let match = frontmatterRegex.exec(fileContent);
-  let frontMatterBlock = match![1];
-  let content = fileContent.replace(frontmatterRegex, "").trim();
-  let frontMatterLines = frontMatterBlock.trim().split("\n");
-  let metadata: Partial<Metadata> = {};
-
-  frontMatterLines.forEach((line) => {
-    let [key, ...valueArr] = line.split(": ");
-    let value = valueArr.join(": ").trim();
-    value = value.replace(/^['"](.*)['"]$/, "$1"); // Remove quotes
-    metadata[key.trim() as keyof Metadata] = value;
-  });
-
-  return { metadata: metadata as Metadata, content };
-}
-
-function getMDXFiles(dir) {
-  return fs.readdirSync(dir).filter((file) => path.extname(file) === ".mdx");
-}
-
-function readMDXFile(filePath) {
-  let rawContent = fs.readFileSync(filePath, "utf-8");
-  return parseFrontmatter(rawContent);
-}
-
-function getMDXData(dir) {
-  let mdxFiles = getMDXFiles(dir);
-  return mdxFiles.map((file) => {
-    let { metadata, content } = readMDXFile(path.join(dir, file));
-    let slug = path.basename(file, path.extname(file));
-
-    return {
-      metadata,
+export const getBlogPosts = cache(async (): Promise<PostSummary[]> => {
+  const posts = new Map<string, PostSummary>();
+  const items = await fetchDavoraEntries();
+  for (const item of items) {
+    // Davora may serve Markdown as application/octet-stream.
+    if (item.kind !== "file" || !/\.(md|markdown)$/i.test(item.name)) continue;
+    const slug = item.name.slice(0, item.name.lastIndexOf("."));
+    if (!slug.trim() || slug === "." || slug === ".." || /[/\\]/.test(slug))
+      continue;
+    if (posts.has(slug)) throw new Error(`Duplicate article slug: ${slug}`);
+    if (!item.contentUrl)
+      throw new Error(`Missing content URL for ${item.name}`);
+    parsePublishedAt(item.createdAt);
+    parsePublishedAt(item.modifiedAt);
+    posts.set(slug, {
       slug,
-      content,
-    };
-  });
-}
-
-export function getBlogPosts() {
-  return getMDXData(
-    path.join(process.cwd(), "app", "[locale]", "blog", "posts"),
+      title: slug,
+      publishedAt: item.createdAt,
+      modifiedAt: item.modifiedAt,
+      contentUrl: item.contentUrl,
+    });
+  }
+  return [...posts.values()].sort(
+    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
   );
-}
+});
+
+export const getBlogPost = cache(
+  async (slug: string): Promise<BlogPost | null> => {
+    const post = (await getBlogPosts()).find((item) => item.slug === slug);
+    if (!post) return null;
+    const content = await fetchDavoraContent(post.contentUrl);
+    return content === null ? null : { ...post, content };
+  },
+);
 
 export function parsePublishedAt(value: string) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) ||
+    new Date(value.slice(0, 10)).toJSON()?.slice(0, 10) !== value.slice(0, 10)
+  ) {
+    throw new Error(`Invalid publishedAt value: ${value}`);
+  }
   const normalizedValue = value.includes("T")
     ? value
     : `${value}T00:00:00.000Z`;

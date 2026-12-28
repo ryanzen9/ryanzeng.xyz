@@ -11,7 +11,7 @@ import { getFormatter } from "next-intl/server";
 type BlogPostsProps = {
   /**
    * "compact" keeps only the date and title of each post, for the homepage.
-   * The writing index keeps the full date/title/summary stack.
+   * The writing index keeps the full date/title stack.
    */
   variant?: "full" | "compact";
 };
@@ -19,14 +19,10 @@ type BlogPostsProps = {
 export async function BlogPosts({ variant = "full" }: BlogPostsProps = {}) {
   const format = await getFormatter();
   const isCompact = variant === "compact";
-  const posts = getBlogPosts().sort(
-    (a, b) =>
-      parsePublishedAt(b.metadata.publishedAt).getTime() -
-      parsePublishedAt(a.metadata.publishedAt).getTime(),
-  );
+  const posts = await getBlogPosts();
 
   return (
-    <ol className={cn("flex flex-col", !isCompact && "gap-(--space-entry)")}>
+    <ol className={cn("flex flex-col", !isCompact && "gap-2")}>
       {posts.map((post) => (
         <li key={post.slug}>
           <Link
@@ -34,19 +30,19 @@ export async function BlogPosts({ variant = "full" }: BlogPostsProps = {}) {
               "group flex flex-col py-2",
               isCompact
                 ? "gap-1 sm:flex-row sm:items-baseline sm:gap-4"
-                : "items-start gap-3",
+                : "items-start gap-1",
             )}
-            href={`/blog/${post.slug}`}
+            href={`/blog/${encodeURIComponent(post.slug)}`}
           >
             <time
-              dateTime={post.metadata.publishedAt}
+              dateTime={post.publishedAt}
               className={cn(
                 "editorial-meta shrink-0 font-mono tabular-nums",
                 isCompact && "sm:w-32",
               )}
             >
               {format.dateTime(
-                parsePublishedAt(post.metadata.publishedAt),
+                parsePublishedAt(post.publishedAt),
                 publishedDateFormat,
               )}
             </time>
@@ -57,7 +53,7 @@ export async function BlogPosts({ variant = "full" }: BlogPostsProps = {}) {
                 isCompact ? "text-lg" : "text-xl sm:text-2xl",
               )}
             >
-              {post.metadata.title}{" "}
+              {post.title}{" "}
               <span
                 aria-hidden="true"
                 className={cn(
@@ -70,11 +66,6 @@ export async function BlogPosts({ variant = "full" }: BlogPostsProps = {}) {
                 ↗
               </span>
             </h3>
-            {isCompact ? null : (
-              <p lang={blogLang} className="editorial-body">
-                {post.metadata.summary}
-              </p>
-            )}
           </Link>
         </li>
       ))}

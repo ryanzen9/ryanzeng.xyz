@@ -3,7 +3,7 @@ import { ViewportBlur } from "@/app/components/viewport-blur";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Meteors } from "@/components/ui/meteors";
 import { routing } from "@/i18n/routing";
-import { codeFont, displayFont, interFont, uiFont } from "@/lib/fonts";
+import { codeFont, uiFont } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/react";
@@ -82,13 +82,7 @@ export default async function RootLayout({
   return (
     <html
       lang={curLocale}
-      className={cn(
-        uiFont.variable,
-        codeFont.variable,
-        interFont.variable,
-        displayFont.variable,
-        "font-sans",
-      )}
+      className={cn(uiFont.variable, codeFont.variable, "font-sans")}
       suppressHydrationWarning
     >
       <NextIntlClientProvider>

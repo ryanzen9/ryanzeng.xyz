@@ -4,7 +4,6 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { SIGNATURE_PATH_D, SIGNATURE_STROKES } from "./signature-data";
-import styles from "./signature.module.css";
 
 const VIEWBOX_WIDTH = 216;
 const VIEWBOX_HEIGHT = 118;
@@ -149,7 +148,7 @@ export function Signature({ className }: SignatureProps) {
     <svg
       ref={svgRef}
       aria-hidden="true"
-      className={cn(styles.signature, className)}
+      className={cn("signature-artwork", className)}
       viewBox={VIEWBOX}
       fill="none"
     >
@@ -173,7 +172,7 @@ export function Signature({ className }: SignatureProps) {
               strokeWidth={stroke.width}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={styles.stroke}
+              className="signature-stroke"
               style={
                 {
                   "--signature-length": stroke.length,

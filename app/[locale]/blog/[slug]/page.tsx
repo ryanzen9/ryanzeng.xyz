@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { getFormatter } from "next-intl/server";
 import { notFound } from "next/navigation";
 import {
+  decodeBlogSlug,
   getBlogPost,
   getBlogPosts,
   parsePublishedAt,
@@ -24,7 +25,8 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
 export async function generateMetadata({
   params,
 }: PostPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  const slug = decodeBlogSlug(rawSlug);
   const path = `/${blogLang}/blog/${encodeURIComponent(slug)}`;
   const post = await getBlogPost(slug);
   const canonicalUrl = getAbsoluteUrl(path);
@@ -59,7 +61,8 @@ export async function generateMetadata({
 }
 
 export default async function Blog({ params }: PostPageProps) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  const slug = decodeBlogSlug(rawSlug);
   const post = await getBlogPost(slug);
 
   if (!post) {

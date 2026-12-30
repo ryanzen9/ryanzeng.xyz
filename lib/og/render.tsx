@@ -1,7 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { ImageResponse } from "next/og";
 
-import { getBlogPosts, parsePublishedAt } from "@/app/[locale]/blog/utils";
+import {
+  decodeBlogSlug,
+  getBlogPosts,
+  parsePublishedAt,
+} from "@/app/[locale]/blog/utils";
 import { ogSize, PostCard, SiteCard } from "@/lib/og/card";
 import { siteUrl } from "@/lib/site";
 
@@ -91,7 +95,10 @@ export async function renderProfileCard(locale: string) {
 
 /** One card per blog post, seeded by slug so the drizzle differs per article. */
 export async function renderPostCard(locale: string, slug: string) {
-  const post = (await getBlogPosts()).find((entry) => entry.slug === slug);
+  const decodedSlug = decodeBlogSlug(slug);
+  const post = (await getBlogPosts()).find(
+    (entry) => entry.slug === decodedSlug,
+  );
   if (!post) return null;
 
   const t = await getTranslations({ locale, namespace: "blog" });

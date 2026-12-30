@@ -37,9 +37,26 @@ export const getBlogPosts = cache(async (): Promise<PostSummary[]> => {
   );
 });
 
+/**
+ * Next.js may hand route params to pages and metadata in different forms:
+ * the page receives the raw (still URL-encoded) segment while metadata and
+ * image routes receive it decoded. Normalize so slugs with spaces or
+ * non-ASCII characters resolve no matter which form is passed in.
+ */
+export function decodeBlogSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 export const getBlogPost = cache(
   async (slug: string): Promise<BlogPost | null> => {
-    const post = (await getBlogPosts()).find((item) => item.slug === slug);
+    const decodedSlug = decodeBlogSlug(slug);
+    const post = (await getBlogPosts()).find(
+      (item) => item.slug === decodedSlug,
+    );
     if (!post) return null;
     const content = await fetchDavoraContent(post.contentUrl);
     return content === null ? null : { ...post, content };
